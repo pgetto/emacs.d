@@ -285,7 +285,7 @@ there is no current file, eval the current buffer."
 (maybe-require-package 'cl-libify)
 
 
-(maybe-require-package 'flycheck-relint)
+;; (maybe-require-package 'flycheck-relint)
 
 
 

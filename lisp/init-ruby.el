@@ -60,12 +60,63 @@
 
 
 ;;; Ruby LSP
+(require 'init-tailwind)
+
+(defconst phil/ruby-word-delimiters '("[]" "()" "{}" "<>" "||")
+  "Opening and closing delimiters supported for Ruby %w and %W word arrays.")
+
+(defun phil/phlex-class-regexes ()
+  "Return JavaScript regexes for the Tailwind server."
+  (vconcat
+   ["\\bclass:\\s*\"([^\"]*)\"" "\\bclass:\\s*'([^']*)'"]
+   (mapcar (lambda (pair)
+             ;; Hex escapes match literal delimiters both inside and outside [].
+             (format "\\bclass:\\s*%%[wW]\\x%02x([^\\x%02x]*)\\x%02x"
+                     (aref pair 0) (aref pair 1) (aref pair 1)))
+           phil/ruby-word-delimiters)))
+
+(defun phil/phlex-class-string-p ()
+  "Return non-nil inside a quoted or percent-word class: argument."
+  (when-let* ((start (nth 8 (syntax-ppss))))
+    (save-excursion
+      (goto-char start)
+      (when (or (looking-at-p "['\"]")
+                (and (looking-at-p "%[wW]")
+                     (seq-some (lambda (pair) (eq (aref pair 0) (char-after (+ start 2))))
+                               phil/ruby-word-delimiters)))
+        (skip-chars-backward " \t\n")
+        (looking-back "\\_<class:" (max (point-min) (- (point) 6)))))))
+
+(defun phil/phlex-completion-at-point ()
+  "Complete Tailwind utilities in Phlex class arguments."
+  (when (phil/phlex-class-string-p)
+    (phil/tailwind-completion-at-point)))
+
+(defun phil/ruby-setup-completion ()
+  "Offer Phlex class completion before ordinary Ruby completion."
+  (when (derived-mode-p 'ruby-mode 'ruby-ts-mode)
+    (if (and (eglot-managed-p)
+             (eq (type-of (eglot-current-server)) 'eglotx-server))
+        (add-hook 'completion-at-point-functions #'phil/phlex-completion-at-point -10 t)
+      (remove-hook 'completion-at-point-functions #'phil/phlex-completion-at-point t))))
+
+(add-hook 'eglot-managed-mode-hook #'phil/ruby-setup-completion)
+
+(defun phil/ruby-contact (_interactive project)
+  "Use Ruby LSP with Standard and RuboCop, adding Tailwind for Rails projects."
+  (let ((options '(:formatter "standard" :linters ["standard" "rubocop_internal"])))
+    (if-let* ((css (expand-file-name "app/assets/tailwind/application.css" (project-root project)))
+              ((file-readable-p css))
+              (tailwind (phil/tailwind-backend '(:ruby "html") (phil/phlex-class-regexes))))
+        (eglotx-contact
+         `(:name "Ruby" :command ("ruby-lsp") :priority 100 :required t
+           :initialization-options ,options)
+         tailwind)
+      (list "ruby-lsp" :initializationOptions options))))
+
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
-               '((ruby-mode ruby-ts-mode) . ("ruby-lsp"
-                                             :initializationOptions
-                                             (:formatter "standard"
-                                                         :linters ["standard" "rubocop_internal"])))))
+               '((ruby-mode ruby-ts-mode) . phil/ruby-contact)))
 
 (add-hook 'ruby-mode-hook #'eglot-ensure)
 (add-hook 'ruby-ts-mode-hook #'eglot-ensure)
@@ -100,32 +151,36 @@
 
 
 ;;; ERB
-(require-package 'mmm-mode)
+;; (require-package 'mmm-mode)
 
-(require 'derived)
+;; (require 'derived)
 
-(defun sanityinc/set-up-mode-for-erb (mode)
-  (add-hook (derived-mode-hook-name mode) (lambda () (require 'mmm-erb)))
-  (mmm-add-mode-ext-class mode "\\.erb\\'" 'erb))
+;; (defun sanityinc/set-up-mode-for-erb (mode)
+;;   (add-hook (derived-mode-hook-name mode) (lambda () (require 'mmm-erb)))
+;;   (mmm-add-mode-ext-class mode "\\.erb\\'" 'erb))
 
-(dolist (mode '(html-mode html-erb-mode nxml-mode))
-  (sanityinc/set-up-mode-for-erb mode)
-  (mmm-add-mode-ext-class mode "\\.r?html\\(\\.erb\\)?\\'" 'html-js)
-  (mmm-add-mode-ext-class mode "\\.r?html\\(\\.erb\\)?\\'" 'html-css))
+;; (dolist (mode '(html-mode html-erb-mode nxml-mode))
+;;   (sanityinc/set-up-mode-for-erb mode)
+;;   (mmm-add-mode-ext-class mode "\\.r?html\\(\\.erb\\)?\\'" 'html-js)
+;;   (mmm-add-mode-ext-class mode "\\.r?html\\(\\.erb\\)?\\'" 'html-css))
 
-(mapc 'sanityinc/set-up-mode-for-erb
-      '(coffee-mode js-mode js2-mode js3-mode markdown-mode textile-mode))
+;; (mapc 'sanityinc/set-up-mode-for-erb
+;;       '(coffee-mode js-mode js2-mode js3-mode markdown-mode textile-mode))
 
-(mmm-add-mode-ext-class 'html-erb-mode "\\.jst\\.ejs\\'" 'ejs)
+;; (mmm-add-mode-ext-class 'html-erb-mode "\\.jst\\.ejs\\'" 'ejs)
 
-(add-auto-mode 'html-erb-mode "\\.rhtml\\'" "\\.html\\.erb\\'")
-(add-to-list 'auto-mode-alist '("\\.jst\\.ejs\\'"  . html-erb-mode))
+;; (add-auto-mode 'html-erb-mode "\\.rhtml\\'" "\\.html\\.erb\\'")
+;; (add-to-list 'auto-mode-alist '("\\.jst\\.ejs\\'"  . html-erb-mode))
 
-(mmm-add-mode-ext-class 'yaml-mode "\\.yaml\\(\\.erb\\)?\\'" 'erb)
-(sanityinc/set-up-mode-for-erb 'yaml-mode)
+;; (mmm-add-mode-ext-class 'yaml-mode "\\.yaml\\(\\.erb\\)?\\'" 'erb)
+;; (sanityinc/set-up-mode-for-erb 'yaml-mode)
 
-(dolist (mode (list 'js-mode 'js2-mode 'js3-mode))
-  (mmm-add-mode-ext-class mode "\\.js\\.erb\\'" 'erb))
+;; (dolist (mode (list 'js-mode 'js2-mode 'js3-mode))
+;;   (mmm-add-mode-ext-class mode "\\.js\\.erb\\'" 'erb))
+
+(add-auto-mode 'html-mode "\\.html\\.erb\\'")
+(add-auto-mode 'text-mode "\\.text\\.erb\\'")
+(add-auto-mode 'js-json-mode "\\.json\\.erb\\'")
 
 
 ;; Flycheck - use standard

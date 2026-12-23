@@ -5,17 +5,19 @@
 (maybe-require-package 'flymake "1.2.1")
 
 ;; Use flycheck checkers with flymake, to extend its coverage
-(when (maybe-require-package 'flymake-flycheck)
-  ;; Disable flycheck checkers for which we have flymake equivalents
-  (with-eval-after-load 'flycheck
-    (setq-default
-     flycheck-disabled-checkers
-     (append (default-value 'flycheck-disabled-checkers)
-             '(emacs-lisp emacs-lisp-checkdoc emacs-lisp-package sh-shellcheck))))
+;; (when (maybe-require-package 'flymake-flycheck)
+;;   ;; Disable flycheck checkers for which we have flymake equivalents
+;;   (with-eval-after-load 'flycheck
+;;     (setq-default
+;;      flycheck-disabled-checkers
+;;      (append (default-value 'flycheck-disabled-checkers)
+;;              '(emacs-lisp emacs-lisp-checkdoc emacs-lisp-package sh-shellcheck))))
 
-  (add-hook 'flymake-mode-hook 'flymake-flycheck-auto)
-  (add-hook 'prog-mode-hook 'flymake-mode)
-  (add-hook 'text-mode-hook 'flymake-mode))
+;;   (add-hook 'flymake-mode-hook 'flymake-flycheck-auto)
+;;   (add-hook 'prog-mode-hook 'flymake-mode)
+;;   (add-hook 'text-mode-hook 'flymake-mode))
+(add-hook 'prog-mode-hook #'flymake-mode)
+(add-hook 'text-mode-hook #'flymake-mode)
 
 (with-eval-after-load 'flymake
   ;; Provide some flycheck-like bindings in flymake mode to ease transition

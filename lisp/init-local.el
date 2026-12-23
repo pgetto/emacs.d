@@ -24,5 +24,9 @@
 
 (global-ligature-mode 't)
 
+(setq-default js-indent-level 2)
+(add-to-list 'auto-mode-alist
+             '("\\.js\\.erb'" . js-mode))
+
 (provide 'init-local)
 ;;; init-local.el ends here
