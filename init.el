@@ -58,11 +58,11 @@
 
 ;; Load configs for specific features and modes
 (require-package 'diminish)
-(maybe-require-package 'scratch)
-(require-package 'command-log-mode)
+;; (maybe-require-package 'scratch)
+;; (require-package 'command-log-mode)
 
 (require 'init-frame-hooks)
-(require 'init-xterm)
+;; (require 'init-xterm)
 (require 'init-themes)
 (require 'init-osx-keys)
 (require 'init-gui-frames)
@@ -76,7 +76,7 @@
 
 (require 'init-recentf)
 (require 'init-minibuffer)
-(require 'init-hippie-expand)
+;; (require 'init-hippie-expand)
 (require 'init-corfu)
 (require 'init-windows)
 (require 'init-sessions)
@@ -86,19 +86,19 @@
 (require 'init-whitespace)
 
 (require 'init-vc)
-(require 'init-darcs)
+;; (require 'init-darcs)
 (require 'init-git)
 (require 'init-github)
 
-(require 'init-projectile)
+;; (require 'init-projectile)
 
 (require 'init-compile)
 (require 'init-crontab)
 ;; (require 'init-textile)
 (require 'init-markdown)
 (require 'init-csv)
-(require 'init-erlang)
-(require 'init-elixir)
+;; (require 'init-erlang)
+;; (require 'init-elixir)
 (require 'init-javascript)
 ;; (require 'init-php)
 (require 'init-org)
@@ -112,7 +112,7 @@
 ;; (require 'init-elm)
 ;; (require 'init-purescript)
 (require 'init-ruby)
-(require 'init-rails)
+;; (require 'init-rails)
 (require 'init-sql)
 ;; (require 'init-ocaml)
 ;; (require 'init-j)
@@ -121,21 +121,21 @@
 ;; (require 'init-toml)
 (require 'init-yaml)
 (require 'init-docker)
-(require 'init-terraform)
-(require 'init-nix)
-(maybe-require-package 'nginx-mode)
-(maybe-require-package 'just-mode)
-(when (maybe-require-package 'just-ts-mode)
-  ;; Undo overly-optimistic autoloading, so that things still work in
-  ;; Emacs 29 without treesitter
-  (sanityinc/remove-auto-mode  'just-ts-mode))
+;; (require 'init-terraform)
+;; (require 'init-nix)
+;; (maybe-require-package 'nginx-mode)
+;; (maybe-require-package 'just-mode)
+;; (when (maybe-require-package 'just-ts-mode)
+;;   ;; Undo overly-optimistic autoloading, so that things still work in
+;;   ;; Emacs 29 without treesitter
+;;   (sanityinc/remove-auto-mode  'just-ts-mode))
 (maybe-require-package 'justl)
 
 (require 'init-paredit)
 (require 'init-lisp)
-(require 'init-sly)
-(require 'init-clojure)
-(require 'init-clojure-cider)
+;; (require 'init-sly)
+;; (require 'init-clojure)
+;; (require 'init-clojure-cider)
 
 (when *spell-check-support-enabled*
   (require 'init-spelling))
@@ -145,17 +145,17 @@
 (require 'init-folding)
 ;; (require 'init-dash)
 
-(require 'init-ledger)
-(require 'init-go)
+;; (require 'init-ledger)
+;; (require 'init-go)
 (require 'init-lua)
-(require 'init-uiua)
-(require 'init-zig)
+;; (require 'init-uiua)
+;; (require 'init-zig)
 (require 'init-terminals)
 
 ;; Extra packages which don't require any configuration
 
 (require-package 'sudo-edit)
-(maybe-require-package 'gnuplot)
+;; (maybe-require-package 'gnuplot)
 (require-package 'htmlize)
 (when *is-a-mac*
   (require-package 'osx-location))
@@ -169,7 +169,7 @@
 ;; (when (fboundp 'global-eldoc-mode)
 ;;   (add-hook 'after-init-hook 'global-eldoc-mode))
 
-(require 'init-direnv)
+;; (require 'init-direnv)
 
 (when (and (require 'treesit nil t)
            (fboundp 'treesit-available-p)

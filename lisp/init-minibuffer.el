@@ -27,7 +27,7 @@
     (setq xref-show-xrefs-function 'consult-xref)
 
     (sanityinc/no-consult-preview
-     consult-ripgrep
+     ;; consult-ripgrep
      consult-git-grep consult-grep
      consult-bookmark consult-recent-file consult-xref
      consult-source-recent-file consult-source-project-recent-file consult-source-bookmark)
@@ -40,9 +40,9 @@
                            (if-let* ((s (symbol-at-point)))
                                (symbol-name s)))))
       (consult-ripgrep dir initial))
-    (sanityinc/no-consult-preview sanityinc/consult-ripgrep-at-point)
+    ;; (sanityinc/no-consult-preview sanityinc/consult-ripgrep-at-point)
     (when (executable-find "rg")
-      (global-set-key (kbd "M-?") 'sanityinc/consult-ripgrep-at-point))
+      (global-set-key (kbd "C-c s") 'sanityinc/consult-ripgrep-at-point))
 
     (global-set-key [remap switch-to-buffer] 'consult-buffer)
     (global-set-key [remap switch-to-buffer-other-window] 'consult-buffer-other-window)

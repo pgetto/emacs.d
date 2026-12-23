@@ -3,7 +3,7 @@
 ;;; Code:
 
 ;;; Basic ruby setup
-(require-package 'ruby-hash-syntax)
+;; (require-package 'ruby-hash-syntax)
 
 (add-auto-mode 'ruby-mode
                "\\.rxml\\'"
@@ -20,7 +20,12 @@
 (with-eval-after-load 'page-break-lines
   (add-to-list 'page-break-lines-modes 'ruby-mode))
 
-(require-package 'rspec-mode)
+;; Use the checkout until rspec-mode PR #221 reaches MELPA.
+(let ((source (expand-file-name "~/projects/oss/rspec-mode/rspec-mode.el")))
+  (if (file-readable-p source)
+      (load source nil nil t)
+    (require-package 'rspec-mode)))
+(setq rspec-prefer-request-specs t)
 
 
 (define-derived-mode brewfile-mode ruby-mode "Brewfile"
@@ -43,34 +48,55 @@
 
 
 ;;; Ruby compilation
-(require-package 'ruby-compilation)
+;; (require-package 'ruby-compilation)
 
-(with-eval-after-load 'ruby-mode
-  (define-key ruby-mode-map [S-f7] 'ruby-compilation-this-buffer)
-  (define-key ruby-mode-map [f7] 'ruby-compilation-this-test))
+;; (with-eval-after-load 'ruby-mode
+;;   (define-key ruby-mode-map [S-f7] 'ruby-compilation-this-buffer)
+;;   (define-key ruby-mode-map [f7] 'ruby-compilation-this-test))
 
-(with-eval-after-load 'ruby-compilation
-  (defalias 'rake 'ruby-compilation-rake))
+;; (with-eval-after-load 'ruby-compilation
+;;   (defalias 'rake 'ruby-compilation-rake))
 
 
 
+;;; Ruby LSP
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((ruby-mode ruby-ts-mode) . ("ruby-lsp"
+                                             :initializationOptions
+                                             (:formatter "standard"
+                                                         :linters ["standard" "rubocop_internal"])))))
+
+(add-hook 'ruby-mode-hook #'eglot-ensure)
+(add-hook 'ruby-ts-mode-hook #'eglot-ensure)
+
+(defun phil/ruby-format-on-save ()
+  (when (eglot-managed-p)
+    (eglot-format-buffer)))
+
+(defun phil/ruby-setup-formatting ()
+  (add-hook 'before-save-hook #'phil/ruby-format-on-save nil t))
+
+(add-hook 'ruby-mode-hook #'phil/ruby-setup-formatting)
+(add-hook 'ruby-ts-mode-hook #'phil/ruby-setup-formatting)
+
 ;;; Robe
-(when (maybe-require-package 'robe)
-  (with-eval-after-load 'ruby-mode
-    (add-hook 'ruby-mode-hook 'robe-mode)))
+;; (when (maybe-require-package 'robe)
+;;   (with-eval-after-load 'ruby-mode
+;;     (add-hook 'ruby-mode-hook 'robe-mode)))
 
 
 
 ;;; ri support
-(require-package 'yari)
-(defalias 'ri 'yari)
+;; (require-package 'yari)
+;; (defalias 'ri 'yari)
 
 
 
-(when (maybe-require-package 'yard-mode)
-  (add-hook 'ruby-mode-hook 'yard-mode)
-  (with-eval-after-load 'yard-mode
-    (diminish 'yard-mode)))
+;; (when (maybe-require-package 'yard-mode)
+;;   (add-hook 'ruby-mode-hook 'yard-mode)
+;;   (with-eval-after-load 'yard-mode
+;;     (diminish 'yard-mode)))
 
 
 ;;; ERB
@@ -104,8 +130,8 @@
 
 ;; Flycheck - use standard
 
-(add-hook 'ruby-mode-hook
-          (lambda () (flycheck-select-checker 'ruby-standard)))
+;; (add-hook 'ruby-mode-hook
+;;           (lambda () (flycheck-select-checker 'ruby-standard)))
 
 
 ;; Ruby - my convention for heredocs containing SQL

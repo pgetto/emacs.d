@@ -11,19 +11,19 @@
 ;; (use-package vs-dark-theme
 ;; :init (load-theme 'vs-dark t))
 
-(use-package all-the-icons
-  :if (display-graphic-p))
+;; (use-package all-the-icons
+;;   :if (display-graphic-p))
 
-(use-package doom-themes
-  :config
-  (setq doom-themes-enable-bold t
-	doom-themes-enable-italic t)
-  ;(load-theme 'doom-monokai-pro t)
-  )
+;; (use-package doom-themes
+;;   :config
+;;   (setq doom-themes-enable-bold t
+;; 	doom-themes-enable-italic t)
+;;   ;; (load-theme 'doom-monokai-pro t)
+;; )
 
 (use-package doom-modeline
   :init (doom-modeline-mode 1)
-  :custom (doom-modeline-height 15))
+  :custom (doom-modeline-height 15) :ensure t)
 
 ;; Don't prompt to confirm theme safety. This avoids problems with
 ;; first-time startup on Emacs > 26.3.

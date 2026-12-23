@@ -1,7 +1,7 @@
-;;; init-local --- local configuration
+;;; init-local --- local  -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
-(set-face-attribute 'default nil :font "Fira Code" :height 120)
+(set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 110)
 
 (require-package 'ligature)
 
