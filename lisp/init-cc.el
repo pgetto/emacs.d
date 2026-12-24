@@ -1,6 +1,10 @@
 ;;; init-cc.el --- Support for C and C++ -*- lexical-binding: t -*-
 
-(add-hook 'c-mode-hook #'(setq c-default-style 'k&r))
-(add-hook 'c++-mode-hook #'(setq c-default-style 'stroustrup))
+(with-eval-after-load 'c-ts-mode
+  (setopt c-ts-mode-indent-style 'k&r))
 
-(add-hook 'c-common-mode-hook '(c-electric-pound-behavior '(alignleft)))
+(when (executable-find "clangd")
+  (add-hook 'c-ts-base-mode-hook #'eglot-ensure))
+
+(provide 'init-cc)
+;;; init-cc.el ends here

@@ -75,9 +75,19 @@
                      (aref pair 0) (aref pair 1) (aref pair 1)))
            phil/ruby-word-delimiters)))
 
+(defun phil/ruby-string-start ()
+  "Find the enclosing Ruby string or word array for completion."
+  (if (derived-mode-p 'ruby-ts-mode)
+      (when-let* (((> (point) (point-min)))
+                  (node (treesit-node-at (1- (point)) 'ruby))
+                  ((equal (treesit-node-type node) "string_content"))
+                  (literal (treesit-parent-until node "\\`string\\(?:_array\\)?\\'")))
+        (treesit-node-start literal))
+    (nth 8 (syntax-ppss))))
+
 (defun phil/phlex-class-string-p ()
   "Return non-nil inside a quoted or percent-word class: argument."
-  (when-let* ((start (nth 8 (syntax-ppss))))
+  (when-let* ((start (phil/ruby-string-start)))
     (save-excursion
       (goto-char start)
       (when (or (looking-at-p "['\"]")
@@ -130,6 +140,13 @@
 
 (add-hook 'ruby-mode-hook #'phil/ruby-setup-formatting)
 (add-hook 'ruby-ts-mode-hook #'phil/ruby-setup-formatting)
+
+(defun phil/ruby-setup-eglot ()
+  (setq-local eglot-send-changes-idle-time 0.05)
+  (eglot-ensure))
+
+(add-hook 'ruby-mode-hook #'phil/ruby-setup-eglot)
+(add-hook 'ruby-ts-mode-hook #'phil/ruby-setup-eglot)
 
 ;;; Robe
 ;; (when (maybe-require-package 'robe)

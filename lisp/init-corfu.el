@@ -24,7 +24,9 @@
 
 
   (with-eval-after-load 'corfu
-    (corfu-popupinfo-mode))
+    (corfu-popupinfo-mode)
+    (keymap-set corfu-map "<backtab>" #'corfu-expand)
+    (keymap-set corfu-map "C-<tab>" #'corfu-insert-separator))
 
   ;; Make Corfu also work in terminals, without disturbing usual behaviour in GUI
   (when (version< emacs-version "31")

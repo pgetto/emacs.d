@@ -23,12 +23,10 @@
 
 (defun phil/tailwind-completion-at-point ()
   "Match the whole utility prefix, leaving variants like hover: intact."
-  (let* ((beg (save-excursion (skip-chars-backward "[:alnum:]_./-") (point)))
-         (prefix (buffer-substring-no-properties beg (point))))
-    (when-let* (((< beg (point)))
-                (capf (eglot-completion-at-point)))
-      (append (cons beg (cdr capf))
-              (list :predicate (lambda (item) (string-prefix-p prefix item)))))))
+  (when-let* ((beg (save-excursion (skip-chars-backward "[:alnum:]_./-") (point)))
+              ((< beg (point)))
+              (capf (eglot-completion-at-point)))
+    (cons beg (cdr capf))))
 
 (provide 'init-tailwind)
 ;;; init-tailwind.el ends here

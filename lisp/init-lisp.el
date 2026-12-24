@@ -4,9 +4,9 @@
 
 (setq-default debugger-bury-or-kill 'kill)
 
-(require-package 'elisp-slime-nav)
-(dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
-  (add-hook hook 'turn-on-elisp-slime-nav-mode))
+;; (require-package 'elisp-slime-nav)
+;; (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
+;;   (add-hook hook 'turn-on-elisp-slime-nav-mode))
 (add-hook 'emacs-lisp-mode-hook (lambda () (setq mode-name "ELisp")))
 
 (setq-default elisp-fontify-semantically t)
@@ -45,8 +45,8 @@
   (define-key emacs-lisp-mode-map (kbd "C-x C-e") 'sanityinc/eval-last-sexp-or-region)
   (define-key emacs-lisp-mode-map (kbd "C-c C-e") 'pp-eval-expression))
 
-(when (maybe-require-package 'ipretty)
-  (add-hook 'after-init-hook 'ipretty-mode))
+;; (when (maybe-require-package 'ipretty)
+;;   (add-hook 'after-init-hook 'ipretty-mode))
 
 
 (defun sanityinc/make-read-only (_expression out-buffer-name &rest _)
@@ -129,10 +129,10 @@ there is no current file, eval the current buffer."
 
 ;; Automatic byte compilation
 
-(when (maybe-require-package 'auto-compile)
-  (setq auto-compile-delete-stray-dest nil)
-  (add-hook 'after-init-hook 'auto-compile-on-save-mode)
-  (add-hook 'after-init-hook 'auto-compile-on-load-mode))
+;; (when (maybe-require-package 'auto-compile)
+;;   (setq auto-compile-delete-stray-dest nil)
+;;   (add-hook 'after-init-hook 'auto-compile-on-save-mode)
+;;   (add-hook 'after-init-hook 'auto-compile-on-load-mode))
 
 
 (defun sanityinc/trust-current-file ()
@@ -153,8 +153,8 @@ there is no current file, eval the current buffer."
 
 
 
-(require-package 'immortal-scratch)
-(add-hook 'after-init-hook 'immortal-scratch-mode)
+;; (require-package 'immortal-scratch)
+;; (add-hook 'after-init-hook 'immortal-scratch-mode)
 
 
 ;;; Support byte-compilation in a sub-process, as
@@ -257,19 +257,19 @@ there is no current file, eval the current buffer."
 
 
 ;; Extras for theme editing
-(when (maybe-require-package 'rainbow-mode)
-  (defun sanityinc/enable-rainbow-mode-if-theme ()
-    (when (and (buffer-file-name) (string-match-p "\\(color-theme-\\|-theme\\.el\\)" (buffer-file-name)))
-      (rainbow-mode)))
-  (add-hook 'emacs-lisp-mode-hook 'sanityinc/enable-rainbow-mode-if-theme)
-  (add-hook 'help-mode-hook 'rainbow-mode)
-  (with-eval-after-load 'rainbow-mode
-    (diminish 'rainbow-mode)))
+;; (when (maybe-require-package 'rainbow-mode)
+;;   (defun sanityinc/enable-rainbow-mode-if-theme ()
+;;     (when (and (buffer-file-name) (string-match-p "\\(color-theme-\\|-theme\\.el\\)" (buffer-file-name)))
+;;       (rainbow-mode)))
+;;   (add-hook 'emacs-lisp-mode-hook 'sanityinc/enable-rainbow-mode-if-theme)
+;;   (add-hook 'help-mode-hook 'rainbow-mode)
+;;   (with-eval-after-load 'rainbow-mode
+;;     (diminish 'rainbow-mode)))
 
 
 
-(when (maybe-require-package 'highlight-quoted)
-  (add-hook 'emacs-lisp-mode-hook 'highlight-quoted-mode))
+;; (when (maybe-require-package 'highlight-quoted)
+;;   (add-hook 'emacs-lisp-mode-hook 'highlight-quoted-mode))
 
 
 (when (maybe-require-package 'package-lint-flymake)
@@ -282,14 +282,14 @@ there is no current file, eval the current buffer."
   (define-key ert-results-mode-map (kbd "g") 'ert-results-rerun-all-tests))
 
 
-(maybe-require-package 'cl-libify)
+;; (maybe-require-package 'cl-libify)
 
 
 ;; (maybe-require-package 'flycheck-relint)
 
 
 
-(maybe-require-package 'cask-mode)
+;; (maybe-require-package 'cask-mode)
 
 (provide 'init-lisp)
 ;;; init-lisp.el ends here
