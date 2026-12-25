@@ -3,16 +3,7 @@
 ;;; Code:
 
 
-;; [PG: don't] Stop C-z from minimizing windows under OS X
-
-;; (defun sanityinc/maybe-suspend-frame ()
-;;   (interactive)
-;;   (unless (and *is-a-mac* window-system)
-;;     (suspend-frame)))
-
-;; (global-set-key (kbd "C-z") 'sanityinc/maybe-suspend-frame)
-
-
+;; Keep the standard C-z behavior on macOS.
 
 ;; Suppress GUI features
 

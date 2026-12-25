@@ -40,7 +40,6 @@
                            (if-let* ((s (symbol-at-point)))
                                (symbol-name s)))))
       (consult-ripgrep dir initial))
-    ;; (sanityinc/no-consult-preview sanityinc/consult-ripgrep-at-point)
     (when (executable-find "rg")
       (global-set-key (kbd "C-c s") 'sanityinc/consult-ripgrep-at-point))
 

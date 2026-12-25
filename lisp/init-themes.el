@@ -5,22 +5,6 @@
 (require-package 'color-theme-sanityinc-solarized)
 (require-package 'color-theme-sanityinc-tomorrow)
 
-;; (load-theme 'wombat)
-;; (use-package modus-themes
-;;   :init (load-theme 'modus-vivendi t))
-;; (use-package vs-dark-theme
-;; :init (load-theme 'vs-dark t))
-
-;; (use-package all-the-icons
-;;   :if (display-graphic-p))
-
-;; (use-package doom-themes
-;;   :config
-;;   (setq doom-themes-enable-bold t
-;; 	doom-themes-enable-italic t)
-;;   ;; (load-theme 'doom-monokai-pro t)
-;; )
-
 (use-package doom-modeline
   :init (doom-modeline-mode 1)
   :custom (doom-modeline-height 15) :ensure t)
@@ -30,7 +14,6 @@
 (setq custom-safe-themes t)
 
 ;; If you don't customize it, this is the theme you get.
-;; (setq-default custom-enabled-themes '(doom-dark+))
 (setq-default custom-enabled-themes '(sanityinc-tomorrow-bright))
 
 ;; Ensure that themes will be applied even if they have not been customized

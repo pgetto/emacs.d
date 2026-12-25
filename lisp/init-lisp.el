@@ -4,9 +4,6 @@
 
 (setq-default debugger-bury-or-kill 'kill)
 
-;; (require-package 'elisp-slime-nav)
-;; (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
-;;   (add-hook hook 'turn-on-elisp-slime-nav-mode))
 (add-hook 'emacs-lisp-mode-hook
           (lambda ()
             (setq mode-name "ELisp")
@@ -51,10 +48,6 @@
 (with-eval-after-load 'lisp-mode
   (define-key emacs-lisp-mode-map (kbd "C-x C-e") 'sanityinc/eval-last-sexp-or-region)
   (define-key emacs-lisp-mode-map (kbd "C-c C-e") 'pp-eval-expression))
-
-;; (when (maybe-require-package 'ipretty)
-;;   (add-hook 'after-init-hook 'ipretty-mode))
-
 
 (defun sanityinc/make-read-only (_expression out-buffer-name &rest _)
   "Enable `view-mode' in the output buffer - if any - so it can be closed with `\"q\"."
@@ -131,15 +124,6 @@ there is no current file, eval the current buffer."
   (add-to-list 'hippie-expand-try-functions-list 'try-complete-lisp-symbol t)
   (add-to-list 'hippie-expand-try-functions-list 'try-complete-lisp-symbol-partially t))
 
-
-
-;; Automatic byte compilation
-
-;; (when (maybe-require-package 'auto-compile)
-;;   (setq auto-compile-delete-stray-dest nil)
-;;   (add-hook 'after-init-hook 'auto-compile-on-save-mode)
-;;   (add-hook 'after-init-hook 'auto-compile-on-load-mode))
-
 
 (defun sanityinc/trust-current-file ()
   "Quickly mark current elisp file as trusted content."
@@ -156,11 +140,6 @@ there is no current file, eval the current buffer."
 ;; Load .el if newer than corresponding .elc
 
 (setq load-prefer-newer t)
-
-
-
-;; (require-package 'immortal-scratch)
-;; (add-hook 'after-init-hook 'immortal-scratch-mode)
 
 
 ;;; Support byte-compilation in a sub-process, as
@@ -261,23 +240,6 @@ there is no current file, eval the current buffer."
 (global-set-key (kbd "C-h K") 'find-function-on-key)
 
 
-
-;; Extras for theme editing
-;; (when (maybe-require-package 'rainbow-mode)
-;;   (defun sanityinc/enable-rainbow-mode-if-theme ()
-;;     (when (and (buffer-file-name) (string-match-p "\\(color-theme-\\|-theme\\.el\\)" (buffer-file-name)))
-;;       (rainbow-mode)))
-;;   (add-hook 'emacs-lisp-mode-hook 'sanityinc/enable-rainbow-mode-if-theme)
-;;   (add-hook 'help-mode-hook 'rainbow-mode)
-;;   (with-eval-after-load 'rainbow-mode
-;;     (diminish 'rainbow-mode)))
-
-
-
-;; (when (maybe-require-package 'highlight-quoted)
-;;   (add-hook 'emacs-lisp-mode-hook 'highlight-quoted-mode))
-
-
 (when (maybe-require-package 'package-lint-flymake)
   (add-hook 'emacs-lisp-mode-hook #'package-lint-flymake-setup))
 
@@ -286,16 +248,6 @@ there is no current file, eval the current buffer."
 ;; ERT
 (with-eval-after-load 'ert
   (define-key ert-results-mode-map (kbd "g") 'ert-results-rerun-all-tests))
-
-
-;; (maybe-require-package 'cl-libify)
-
-
-;; (maybe-require-package 'flycheck-relint)
-
-
-
-;; (maybe-require-package 'cask-mode)
 
 (provide 'init-lisp)
 ;;; init-lisp.el ends here
