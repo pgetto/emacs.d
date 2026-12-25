@@ -152,6 +152,7 @@
 ;; (require 'init-uiua)
 ;; (require 'init-zig)
 (require 'init-terminals)
+(require 'init-agents)
 
 ;; Extra packages which don't require any configuration
 
