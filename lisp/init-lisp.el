@@ -7,7 +7,10 @@
 ;; (require-package 'elisp-slime-nav)
 ;; (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
 ;;   (add-hook hook 'turn-on-elisp-slime-nav-mode))
-(add-hook 'emacs-lisp-mode-hook (lambda () (setq mode-name "ELisp")))
+(add-hook 'emacs-lisp-mode-hook
+          (lambda ()
+            (setq mode-name "ELisp")
+            (setq-local fill-column 120)))
 
 (setq-default elisp-fontify-semantically t)
 
@@ -18,14 +21,18 @@
 (defun sanityinc/headerise-elisp ()
   "Add minimal header and footer to an elisp buffer in order to placate flycheck."
   (interactive)
-  (let ((fname (if (buffer-file-name)
-                   (file-name-nondirectory (buffer-file-name))
-                 (error "This buffer is not visiting a file"))))
+  (let ((fname
+         (if (buffer-file-name)
+             (file-name-nondirectory (buffer-file-name))
+           (error "This buffer is not visiting a file"))))
     (save-excursion
       (goto-char (point-min))
-      (insert ";;; " fname " --- Insert description here -*- lexical-binding: t -*-\n"
-              ";;; Commentary:\n"
-              ";;; Code:\n\n")
+      (insert
+       ";;; "
+       fname
+       " --- Insert description here -*- lexical-binding: t -*-\n"
+       ";;; Commentary:\n"
+       ";;; Code:\n\n")
       (goto-char (point-max))
       (insert ";;; " fname " ends here\n"))))
 
@@ -80,8 +87,7 @@ there is no current file, eval the current buffer."
 
 (defun sanityinc/maybe-set-bundled-elisp-readonly ()
   "If this elisp appears to be part of Emacs, then disallow editing."
-  (when (and (buffer-file-name)
-             (string-match-p "\\.el\\.gz\\'" (buffer-file-name)))
+  (when (and (buffer-file-name) (string-match-p "\\.el\\.gz\\'" (buffer-file-name)))
     (setq buffer-read-only t)
     (view-mode 1)))
 
@@ -138,12 +144,12 @@ there is no current file, eval the current buffer."
 (defun sanityinc/trust-current-file ()
   "Quickly mark current elisp file as trusted content."
   (interactive)
-  (if-let* ((file (and (derived-mode-p 'emacs-lisp-mode)
-                       (buffer-file-name))))
-      (progn (push file trusted-content)
-             (when (bound-and-true-p flymake-mode)
-               (flymake-mode nil)
-               (flymake-mode)))
+  (if-let* ((file (and (derived-mode-p 'emacs-lisp-mode) (buffer-file-name))))
+      (progn
+        (push file trusted-content)
+        (when (bound-and-true-p flymake-mode)
+          (flymake-mode nil)
+          (flymake-mode)))
     (user-error "Can't find or trust this buffer's file")))
 
 
@@ -167,10 +173,8 @@ there is no current file, eval the current buffer."
     (compile
      (concat
       emacs " "
-      (mapconcat
-       'shell-quote-argument
-       (list "-Q" "-batch" "-f" "batch-byte-compile" filename)
-       " ")))))
+      (mapconcat 'shell-quote-argument (list "-Q" "-batch" "-f" "batch-byte-compile" filename)
+                 " ")))))
 
 
 (with-eval-after-load 'page-break-lines
@@ -184,11 +188,13 @@ there is no current file, eval the current buffer."
   "Run `check-parens' when the current buffer is saved."
   (add-hook 'after-save-hook #'check-parens nil t))
 
-(defvar sanityinc/lispy-modes-hook
-  '(enable-paredit-mode
-    sanityinc/enable-check-parens-on-save)
+(defvar sanityinc/lispy-modes-hook '(enable-paredit-mode sanityinc/enable-check-parens-on-save)
   "Hook run in all Lisp modes.")
 
+
+(when (maybe-require-package 'elisp-autofmt)
+  (setq elisp-autofmt-on-save-p #'always)
+  (add-hook 'emacs-lisp-mode-hook #'elisp-autofmt-mode))
 
 (when (maybe-require-package 'aggressive-indent)
   (add-to-list 'sanityinc/lispy-modes-hook 'aggressive-indent-mode))

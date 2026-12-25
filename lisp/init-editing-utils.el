@@ -21,6 +21,7 @@
  column-number-mode t
  ediff-split-window-function 'split-window-horizontally
  ediff-window-setup-function 'ediff-setup-windows-plain
+ fill-column 100
  indent-tabs-mode nil
  create-lockfiles nil
  auto-save-default nil
