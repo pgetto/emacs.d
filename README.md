@@ -41,13 +41,10 @@ Various popular Emacs tools are included and configured here, such as
 
 ## Supported Emacs versions
 
-Use the latest released Emacs version available to you. The author
-typically uses the latest stable version.
-
-The config should run on Emacs 28.1 or greater and is designed to
-degrade smoothly - see the CI build - but many enhancements may be
-unavailable if your Emacs is too old, and in general you should try
-to use the latest stable Emacs release like I do.
+This configuration requires Emacs 31.1 or later. CI checks startup with
+Emacs 31.1 on Linux and macOS. A separate Linux job checks a development
+snapshot of Emacs for upcoming compatibility issues. Its failure does
+not block the build.
 
 ## Other requirements
 

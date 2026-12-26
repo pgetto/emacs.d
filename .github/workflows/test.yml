@@ -8,22 +8,21 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Emacs ${{ matrix.emacs_version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.experimental }}
     strategy:
+      fail-fast: false
       matrix:
-        emacs_version:
-          - 28.1
-          - 28.2
-          - 29.1
-          - 29.3
-          - 29.4
-          - 30.1
-          - 30.2
-          - 31.1
-        experimental: [false]
         include:
-          - emacs_version: snapshot
+          - os: ubuntu-latest
+            emacs_version: '31.1'
+            experimental: false
+          - os: macos-latest
+            emacs_version: '31.1'
+            experimental: false
+          - os: ubuntu-latest
+            emacs_version: snapshot
             experimental: true
     steps:
     - uses: purcell/setup-emacs@master
