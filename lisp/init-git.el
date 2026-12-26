@@ -16,6 +16,7 @@
 (when (maybe-require-package 'magit)
   (setq-default magit-diff-refine-hunk 'all)
   (setq-default magit-diff-visit-prefer-worktree t)
+  (add-hook 'magit-mode-hook #'visual-line-mode)
 
   (sanityinc/fullframe-mode 'magit-status-mode)
 
