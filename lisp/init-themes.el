@@ -101,6 +101,29 @@
   (setopt custom-enabled-themes '(sanityinc-tomorrow-bright)))
 
 
+(defvar phil/mac-appearance nil)
+(defvar phil/mac-appearance-timer nil)
+
+(defun phil/sync-mac-appearance ()
+  "Follow macOS changes while respecting manual theme choices between changes."
+  (when (eq window-system 'ns)
+    (let ((appearance (if (equal (ns-get-resource nil "AppleInterfaceStyle") "Dark")
+                          'dark
+                        'light)))
+      (unless (eq appearance phil/mac-appearance)
+        (funcall appearance)
+        (setq phil/mac-appearance appearance)))))
+
+(defun phil/watch-mac-appearance ()
+  "Sync the first graphical frame and share one timer across frames."
+  (when (and (eq window-system 'ns) (not phil/mac-appearance-timer))
+    (phil/sync-mac-appearance)
+    (setq phil/mac-appearance-timer
+          (run-at-time 5 5 #'phil/sync-mac-appearance))))
+
+(when *is-a-mac*
+  (add-hook 'after-make-window-system-frame-hooks #'phil/watch-mac-appearance))
+
 (when (maybe-require-package 'dimmer)
   (setq-default dimmer-fraction 0.15)
   (add-hook 'after-init-hook 'dimmer-mode)
