@@ -21,6 +21,8 @@
  org-log-done 'time)
 
 ;; Plan views
+(setq org-agenda-window-setup 'current-window)
+
 (defun phil/org-weekly-title (&optional time)
   "Return the weekly agenda title for the Monday of TIME's week."
   (let* ((date (decode-time time))
@@ -76,8 +78,7 @@
    ((or current-prefix-arg (org-at-table-p)) (call-interactively #'org-shifttab))
    ((eq phil/org-plan-state 'overview)
     (require 'org-agenda)
-    (let ((refresh (and org-agenda-sticky (get-buffer "*Org Agenda(d)*")))
-          (org-agenda-window-setup 'current-window))
+    (let ((refresh (and org-agenda-sticky (get-buffer "*Org Agenda(d)*"))))
       (org-agenda nil "d")
       (when refresh (phil/calendar-go (org-today)))))
    (t (phil/org-show-plan
