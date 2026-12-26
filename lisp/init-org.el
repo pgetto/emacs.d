@@ -156,7 +156,7 @@
                                                 'org-marker marker 'org-hd-marker marker 'face 'shadow))))
           (list group (if (eq group 'due) (time-to-days deadline) (aref priority 0))
                 (if deadline
-                    (let ((hard (member "hard" tags)))
+                    (let ((hard (member "hard" (org-get-tags nil t))))
                       (concat line (propertize (format-time-string
                                                 (if hard "   Hard deadline %d-%b" "   Due %d-%b") deadline)
                                                'org-marker marker 'org-hd-marker marker
