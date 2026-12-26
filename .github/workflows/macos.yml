@@ -1,0 +1,15 @@
+name: macOS startup
+
+on: workflow_dispatch
+
+jobs:
+  startup:
+    name: Emacs 31.1 on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: purcell/setup-emacs@master
+        with:
+          version: '31.1'
+      - uses: actions/checkout@v7
+      - name: Check startup
+        run: ./test-startup.sh

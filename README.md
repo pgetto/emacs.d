@@ -42,9 +42,13 @@ Various popular Emacs tools are included and configured here, such as
 ## Supported Emacs versions
 
 This configuration requires Emacs 31.1 or later. CI checks startup with
-Emacs 31.1 on Linux and macOS. A separate Linux job checks a development
+Emacs 31.1 on Linux. A separate Linux job checks a development
 snapshot of Emacs for upcoming compatibility issues. Its failure does
 not block the build.
+
+To check Emacs 31.1 on macOS, select **Actions → macOS startup → Run workflow**
+on GitHub and choose the branch to test. GitHub enables this option once the
+workflow is on the default branch.
 
 ## Other requirements
 
