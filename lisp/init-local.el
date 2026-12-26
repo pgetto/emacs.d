@@ -1,7 +1,11 @@
 ;;; init-local --- local  -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
-(set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 120)
+(when (display-graphic-p)
+  (let ((family "JetBrainsMono Nerd Font"))
+    (when (find-font (font-spec :family family))
+      (set-face-attribute 'default nil :family family))
+    (set-face-attribute 'default nil :height (if *is-a-mac* 160 120))))
 
 (require-package 'ligature)
 
