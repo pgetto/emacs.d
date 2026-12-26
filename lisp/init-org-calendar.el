@@ -100,11 +100,11 @@
   (setq phil/calendar-week-mode (pcase phil/calendar-week-mode ('upcoming 'all) ('all 'off) (_ 'upcoming)))
   (phil/calendar-week phil/calendar-week-start))
 
-(defun phil/calendar-cache (&optional day)
+(defun phil/calendar-cache (day)
   "Read cached events for DAY."
   (ignore-errors
     (with-temp-buffer
-      (setq day (phil/calendar-format "%F" (or day (phil/calendar-day))))
+      (setq day (phil/calendar-format "%F" day))
       (insert-file-contents (format "~/.config/emacs/calendar/agenda-%s.json" day))
       (let ((data (json-parse-buffer :object-type 'plist :array-type 'list :null-object nil)))
         (when (and (equal (plist-get data :day) day)
@@ -233,8 +233,10 @@
                      (lambda (process _)
                        (when (and (buffer-live-p buffer) (memq (process-status process) '(exit signal)))
                          (with-current-buffer buffer
-                           (when (and (eq process phil/calendar-process) phil/calendar-end (marker-position phil/calendar-end))
-                             (let ((cache (phil/calendar-cache)))
+                           (when (and (eq process phil/calendar-process)
+                                      (= day (phil/calendar-day))
+                                      phil/calendar-end (marker-position phil/calendar-end))
+                             (let ((cache (phil/calendar-cache day)))
                                (phil/calendar-render
                                 cache (unless (and cache (zerop (process-exit-status process)))
                                         (if cache "Calendar offline — cached events" "Calendar unavailable — g to retry"))))))))))
