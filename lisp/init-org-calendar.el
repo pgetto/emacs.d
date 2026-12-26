@@ -222,21 +222,23 @@
       (phil/calendar-render data (when (and refresh (not data)) "Loading calendar…"))
       (when (and refresh (not (process-live-p phil/calendar-process)))
         (condition-case nil
-            (setq phil/calendar-process
-                  (make-process
-                   :name "org-calendar" :plist (list :day day) :noquery t :connection-type 'pipe
-                   :command (list "uv" "run" "--script"
-                                  (expand-file-name "scripts/org-calendar.py" user-emacs-directory) "--agenda"
-                                  "--date" (phil/calendar-format "%F" day))
-                   :sentinel
-                   (lambda (process _)
-                     (when (and (buffer-live-p buffer) (memq (process-status process) '(exit signal)))
-                       (with-current-buffer buffer
-                         (when (and (eq process phil/calendar-process) phil/calendar-end (marker-position phil/calendar-end))
-                           (let ((cache (phil/calendar-cache)))
-                             (phil/calendar-render
-                              cache (unless (and cache (zerop (process-exit-status process)))
-                                      (if cache "Calendar offline — cached events" "Calendar unavailable — g to retry"))))))))))
+            (progn
+              (setq phil/calendar-process
+                    (make-process
+                     :name "org-calendar" :noquery t :connection-type 'pipe
+                     :command (list "uv" "run" "--script"
+                                    (expand-file-name "scripts/org-calendar.py" user-emacs-directory) "--agenda"
+                                    "--date" (phil/calendar-format "%F" day))
+                     :sentinel
+                     (lambda (process _)
+                       (when (and (buffer-live-p buffer) (memq (process-status process) '(exit signal)))
+                         (with-current-buffer buffer
+                           (when (and (eq process phil/calendar-process) phil/calendar-end (marker-position phil/calendar-end))
+                             (let ((cache (phil/calendar-cache)))
+                               (phil/calendar-render
+                                cache (unless (and cache (zerop (process-exit-status process)))
+                                        (if cache "Calendar offline — cached events" "Calendar unavailable — g to retry"))))))))))
+              (process-put phil/calendar-process :day day))
           (file-error (phil/calendar-render data "Calendar unavailable — check uv")))))))
 
 (defun phil/calendar-refresh ()
