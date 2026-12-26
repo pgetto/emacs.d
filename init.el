@@ -159,8 +159,6 @@
 (require-package 'sudo-edit)
 ;; (maybe-require-package 'gnuplot)
 (require-package 'htmlize)
-(when *is-a-mac*
-  (require-package 'osx-location))
 ;; (maybe-require-package 'dotenv-mode)
 ;; (maybe-require-package 'shfmt)
 
