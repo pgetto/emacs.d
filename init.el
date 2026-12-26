@@ -13,6 +13,7 @@
   (error "This configuration requires Emacs 31.1 or later (running %s)" emacs-version))
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+(autoload 'phil/check-setup "phil-check-setup" "Check this machine's Emacs setup." t)
 (require 'init-benchmarking) ;; Measure startup time
 
 (defconst *spell-check-support-enabled* nil) ;; Enable with t if you prefer
