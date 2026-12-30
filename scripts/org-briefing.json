@@ -7,6 +7,10 @@
     "reason": {
       "type": "string"
     },
+    "feedback": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
     "trashed_pending": {
       "type": "array",
       "items": {
@@ -94,6 +98,7 @@
   "required": [
     "ok",
     "reason",
+    "feedback",
     "trashed_pending",
     "proposals"
   ],

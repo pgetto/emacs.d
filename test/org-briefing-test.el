@@ -34,4 +34,52 @@
           (kill-buffer buf)))
       (delete-directory org-directory t))))
 
+(ert-deftest phil/briefing-saved-decisions ()
+  (let ((org-directory (make-temp-file "org-feedback-" t))
+        (org-todo-keywords '((sequence "TODO" "NEXT" "WAITING" "|" "DONE" "CANCELLED")))
+        (files '("incoming.org" "plan.org" "done.org" "inbox.org")))
+    (unwind-protect
+        (progn
+          (dolist (file files)
+            (with-temp-file (expand-file-name file org-directory)
+              (pcase file
+                ("incoming.org"
+                 (dolist (entry '(("A1" "DECISION: accept") ("A2" "DECISION: accept")
+                                  ("A1:abc:update" "DECISION: dismiss")
+                                  ("A1:def:follow-on" "SNOOZE: 2027-01-10")
+                                  ("A3" "SNOOZE: 2027-01-01") ("A4" "RANK: A")))
+                   (insert "* Private\n:PROPERTIES:\n:SOURCE_ID: register:" (car entry)
+                           "\n:" (cadr entry) "\n:END:\n")))
+                ("plan.org"
+                 (insert "* NEXT Private\n:PROPERTIES:\n:SOURCE_ID: register:A1\n:END:\n"
+                         "* DONE Unrelated\n:PROPERTIES:\n:SOURCE_ID: other:A5\n:END:\n"))
+                ("done.org" (insert "* DONE Private\n:PROPERTIES:\n:SOURCE_ID: register:A2\n:END:\n")))))
+          (cl-letf (((symbol-function 'phil/briefing-date) (lambda () "2027-01-01")))
+            (should (equal (phil/briefing-decisions)
+                           '((:source_id "register:A1" :status "accepted")
+                             (:source_id "register:A1:abc:update" :status "dismissed")
+                             (:source_id "register:A1:def:follow-on" :status "snoozed until 2027-01-10")
+                             (:source_id "register:A2" :status "completed")))))
+          (with-current-buffer (phil/incoming-file "plan.org")
+            (set-buffer-modified-p t)
+            (should-error (phil/briefing-decisions) :type 'user-error)
+            (set-buffer-modified-p nil)))
+      (dolist (file files)
+        (when-let* ((buf (find-buffer-visiting (expand-file-name file org-directory))))
+          (kill-buffer buf)))
+      (delete-directory org-directory t))))
+
+(ert-deftest phil/briefing-feedback-interactive ()
+  (let ((phil/briefing-host (system-name))
+        (decisions '((:source_id "register:A1" :status "accepted")))
+        command)
+    (cl-letf (((symbol-function 'phil/briefing-decisions) (lambda () decisions))
+              ((symbol-function 'start-process) (lambda (&rest args) (setq command args))))
+      (phil/briefing-feedback)
+      (should (equal (butlast (nthcdr 2 command))
+                     (list "omarchy-launch-terminal" (concat "--dir=" (expand-file-name user-emacs-directory)) "-e" "codex" "--")))
+      (should (string-suffix-p (json-serialize (vconcat decisions)) (car (last command))))
+      (setq phil/briefing-host "not-this-machine")
+      (should-error (phil/briefing-feedback) :type 'user-error))))
+
 ;;; org-briefing-test.el ends here
