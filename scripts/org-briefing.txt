@@ -5,3 +5,9 @@ Read the current Work Email Action Register, Page page_26eb5c949d9c8191bb5cb9610
 For each candidate inspect the specific source Gmail message including label_ids and check for later replies/resolutions including sent mail. Skip trashed sources, uncertain label checks and resolved work. Archiving is not dismissal. Do not close a WAITING task just because a reply arrived. If a still-pending proposal's source is now in Trash, return its exact source_id in trashed_pending unless other active evidence supports it. Never retract accepted work. Fail with ok=false if the register or Gmail cannot be accessed, rather than reporting an empty success. No changes on failure.
 
 Return up to 10 concrete, current proposals. register is a stable A-number, message is the verified Gmail message ID in hex, kind is new, update or follow-on. One initial new task per register ID. For new/follow-on, path is an EXACT existing parent outline path in plan.org. For updates, path is an EXACT complete active task path including the task title. Never guess an ambiguous destination. Do not include TODO keywords, priority cookies, links or tags in titles. For updates supply only changed fields, null for unchanged. Default new tasks to TODO and B. A requires clear urgency explained in detail, C for optional low-value items. Use NEXT for a concrete follow-on. Only set target YYYY-MM-DD on explicit evidence. Never specify a completion date; Org records the day Phil accepts. Keep detail short with source context and any timing explanation. Use one-line plain text.
+
+Compare the supplied register decisions with the Page. Return in feedback only
+the exact source_ids still needing reconciliation. Accepted means handed off to
+Org, completed means resolved, dismissed means excluded, and snoozed means
+deferred to the supplied date. A message-specific update or follow-on applies
+only to that proposal. Ignore decisions already reflected. Never edit the Page.
