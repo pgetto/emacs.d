@@ -131,8 +131,16 @@
     (let ((prompt (with-temp-buffer
                     (insert-file-contents (expand-file-name "org-register.txt" phil/briefing-root))
                     (concat (buffer-string) (json-serialize (vconcat decisions))))))
-      (start-process "org-register" nil "omarchy-launch-terminal"
-                     (concat "--dir=" (expand-file-name user-emacs-directory)) "-e" "codex" "--" prompt))))
+      (let* ((bundled "/usr/lib/chatgpt/resources/codex")
+             (codex (or (executable-find "codex")
+                        (executable-find bundled)
+                        (user-error "Cannot find the Codex CLI"))))
+        (apply #'start-process "org-register" nil "ghostty"
+               (concat "--working-directory=" (expand-file-name user-emacs-directory))
+               "-e" codex
+               ;; The desktop bundle lacks the standalone CLI's background server.
+               (append (when (file-equal-p codex bundled) '("--no-daemon"))
+                       (list "--" prompt)))))))
 
 (defun phil/briefing-sync ()
   "Pull verified recommendations without giving the model write access to Org."
