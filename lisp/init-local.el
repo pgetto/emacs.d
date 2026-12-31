@@ -1,11 +1,17 @@
 ;;; init-local --- local  -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
-(when (display-graphic-p)
-  (let ((family "JetBrainsMono Nerd Font"))
+(require 'init-frame-hooks)
+
+(defun phil/set-frame-font ()
+  "Set the default font for the selected graphical frame."
+  (let ((family "JetBrainsMono Nerd Font")
+        (frame (selected-frame)))
     (when (find-font (font-spec :family family))
-      (set-face-attribute 'default nil :family family))
-    (set-face-attribute 'default nil :height (if *is-a-mac* 160 120))))
+      (set-face-attribute 'default frame :family family))
+    (set-face-attribute 'default frame :height (if *is-a-mac* 160 120))))
+
+(add-hook 'after-make-window-system-frame-hooks #'phil/set-frame-font)
 
 (require-package 'ligature)
 
