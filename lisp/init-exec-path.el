@@ -15,5 +15,16 @@
               (daemonp)))
     (exec-path-from-shell-initialize)))
 
+;; Desktop sessions can start the daemon without mise's shell activation.
+(defun phil/add-mise-shims ()
+  "Make mise tools available to Emacs and its subprocesses on Linux."
+  (let ((shims (expand-file-name "~/.local/share/mise/shims")))
+    (when (and (eq system-type 'gnu/linux) (file-directory-p shims))
+      (add-to-list 'exec-path shims t)
+      (unless (member shims (split-string (getenv "PATH") path-separator t))
+        (setenv "PATH" (concat (getenv "PATH") path-separator shims))))))
+
+(phil/add-mise-shims)
+
 (provide 'init-exec-path)
 ;;; init-exec-path.el ends here
