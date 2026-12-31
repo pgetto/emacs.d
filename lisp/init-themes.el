@@ -124,6 +124,42 @@
 (when *is-a-mac*
   (add-hook 'after-make-window-system-frame-hooks #'phil/watch-mac-appearance))
 
+(defvar phil/gnome-appearance-watch nil)
+
+(defun phil/gnome-setting-changed (namespace key value)
+  "Apply the desktop portal's color scheme to all frames."
+  (when (and (equal namespace "org.freedesktop.appearance")
+             (equal key "color-scheme"))
+    ;; GNOME's default (0) uses light application colors.
+    (pcase (car-safe value)
+      (1 (dark))
+      ((or 0 2) (light)))))
+
+(defun phil/watch-gnome-appearance ()
+  "Sync on startup and share one portal subscription across frames."
+  (when (and (not phil/gnome-appearance-watch)
+             (featurep 'dbusbind) (require 'dbus nil t))
+    (let ((service "org.freedesktop.portal.Desktop")
+          (path "/org/freedesktop/portal/desktop")
+          (interface "org.freedesktop.portal.Settings")
+          (namespace "org.freedesktop.appearance")
+          (key "color-scheme"))
+      ;; A daemon may start before the desktop. Retry on the next GUI frame.
+      (condition-case nil
+          (let ((value (dbus-call-method :session service path interface
+                                         "ReadOne" :timeout 1500 namespace key)))
+            (setq phil/gnome-appearance-watch
+                  (dbus-register-signal :session service path interface
+                                        "SettingChanged" #'phil/gnome-setting-changed
+                                        :arg0 namespace :arg1 key))
+            (phil/gnome-setting-changed namespace key value))
+        (dbus-error nil)))))
+
+(when (eq system-type 'gnu/linux)
+  (add-hook 'after-make-window-system-frame-hooks #'phil/watch-gnome-appearance)
+  (when (daemonp)
+    (add-hook 'after-init-hook #'phil/watch-gnome-appearance 90)))
+
 (when (maybe-require-package 'dimmer)
   (setq-default dimmer-fraction 0.15)
   (add-hook 'after-init-hook 'dimmer-mode)
